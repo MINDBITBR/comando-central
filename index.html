@@ -1,0 +1,1092 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Centro de Comando v3</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#f8f7f4;--bg2:#ffffff;--bg3:#f0efe9;
+  --text:#0f0f0e;--text2:#4a4945;--text3:#9a9890;
+  --border:rgba(0,0,0,0.08);--border2:rgba(0,0,0,0.14);
+  --green:#0a2e1f;--green-m:#1a6644;--green-l:#e6f4ed;--green-xl:#f0faf5;
+  --teal:#1D9E75;--teal-l:#E1F5EE;
+  --amber:#BA7517;--amber-l:#FAEEDA;
+  --red:#C93B3B;--red-l:#FCEBEB;
+  --blue:#2563a8;--blue-l:#EBF2FC;
+  --purple:#6d5fc4;--purple-l:#EEEDFE;
+  --coral:#C44B28;--coral-l:#FAECE7;
+  --font-num:'DM Mono',monospace;
+  --font:'DM Sans',sans-serif;
+  --r:10px;--r2:14px;
+}
+body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:100vh;font-size:14px}
+/* LAYOUT */
+.app{display:grid;grid-template-rows:auto auto 1fr;height:100vh;max-height:100vh;overflow:hidden}
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:12px 20px;background:var(--bg2);border-bottom:0.5px solid var(--border);flex-shrink:0}
+.logo{font-family:var(--font-num);font-size:13px;font-weight:500;color:var(--green);letter-spacing:.04em}
+.topbar-center{display:flex;align-items:center;gap:16px}
+.score-pill{display:flex;align-items:center;gap:6px;padding:4px 12px;border-radius:20px;font-size:11px;font-weight:500;cursor:pointer;transition:all .2s}
+.topbar-right{display:flex;align-items:center;gap:8px}
+.pulse{width:7px;height:7px;border-radius:50%;background:var(--teal);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.7)}}
+.nav{display:flex;padding:0 20px;background:var(--bg2);border-bottom:0.5px solid var(--border);flex-shrink:0;overflow-x:auto;gap:2px}
+.nt{padding:10px 14px;font-size:12px;font-weight:500;border:none;background:none;color:var(--text3);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-0.5px;transition:all .15s;white-space:nowrap;font-family:var(--font);letter-spacing:.01em}
+.nt:hover{color:var(--text2)}
+.nt.a{color:var(--green);border-bottom-color:var(--green)}
+.content{overflow-y:auto;padding:20px}
+/* CARDS */
+.card{background:var(--bg2);border:0.5px solid var(--border);border-radius:var(--r2);padding:16px;margin-bottom:12px}
+.card-sm{padding:12px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+/* METRIC */
+.met{background:var(--bg3);border-radius:var(--r);padding:12px 14px;position:relative;overflow:hidden}
+.met::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--accent,var(--teal));opacity:.6}
+.ml{font-size:10px;font-weight:500;color:var(--text3);letter-spacing:.06em;text-transform:uppercase;margin-bottom:6px}
+.mv{font-family:var(--font-num);font-size:22px;font-weight:500;color:var(--text);line-height:1;transition:color .3s}
+.ms{font-size:11px;color:var(--text3);margin-top:4px}
+/* SECTION HEADER */
+.sec{font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--text3);margin:20px 0 8px;display:flex;align-items:center;gap:8px}
+.sec::after{content:'';flex:1;height:0.5px;background:var(--border)}
+/* ROWS */
+.row{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:var(--r);border:0.5px solid var(--border);margin-bottom:6px;cursor:pointer;transition:all .15s}
+.row:hover{background:var(--bg3);border-color:var(--border2)}
+.rtitle{font-size:13px;color:var(--text);flex:1;font-weight:500}
+.rsub{font-size:11px;color:var(--text3);margin-top:1px}
+/* PILLS */
+.pill{font-size:10px;padding:2px 8px;border-radius:20px;font-weight:500;white-space:nowrap;letter-spacing:.02em}
+/* BARS */
+.bar-wrap{height:4px;background:var(--border);border-radius:2px;overflow:hidden}
+.bar-fill{height:100%;border-radius:2px;transition:width .8s cubic-bezier(.4,0,.2,1)}
+.bar-thick .bar-fill{height:100%}
+.bar-wrap.thick{height:8px;border-radius:4px}
+/* INPUTS */
+.inp{border:0.5px solid var(--border2);border-radius:var(--r);padding:8px 10px;font-size:13px;background:var(--bg2);color:var(--text);width:100%;outline:none;font-family:var(--font);transition:border .15s}
+.inp:focus{border-color:var(--teal)}
+select.inp{cursor:pointer}
+.inp-num{font-family:var(--font-num);font-size:15px;font-weight:500}
+/* BUTTONS */
+.btn{padding:8px 16px;border-radius:var(--r);border:0.5px solid var(--border2);background:transparent;color:var(--text);font-size:12px;font-weight:500;cursor:pointer;transition:all .15s;font-family:var(--font)}
+.btn:hover{background:var(--bg3)}
+.btn-primary{background:var(--green);color:#fff;border-color:var(--green)}
+.btn-primary:hover{background:var(--green-m);border-color:var(--green-m)}
+.btn-sm{padding:5px 12px;font-size:11px}
+/* IA BOX */
+.ia{border-left:3px solid var(--teal);padding:11px 14px;background:var(--teal-l);border-radius:0 var(--r) var(--r) 0;margin-bottom:10px}
+.ia.warn{border-color:var(--amber);background:var(--amber-l)}
+.ia.crit{border-color:var(--red);background:var(--red-l)}
+.ia.info{border-color:var(--blue);background:var(--blue-l)}
+.ia-lbl{font-size:10px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;margin-bottom:4px;display:flex;align-items:center;gap:5px}
+.ia-txt{font-size:12px;line-height:1.6}
+.ia .ia-lbl{color:var(--green-m)}.ia .ia-txt{color:#074d2a}
+.ia.warn .ia-lbl{color:#7a4e0a}.ia.warn .ia-txt{color:#5c3a07}
+.ia.crit .ia-lbl{color:#8b1a1a}.ia.crit .ia-txt{color:#6b1212}
+.ia.info .ia-lbl{color:#1a3d7a}.ia.info .ia-txt{color:#142e5e}
+/* CHARTS */
+.chart-wrap{position:relative;width:100%}
+/* LIVE LOG */
+.live-entry{display:grid;grid-template-columns:auto 1fr auto auto;gap:8px;align-items:center;padding:10px 12px;border-radius:var(--r);border:0.5px solid var(--border);margin-bottom:6px;transition:all .15s}
+.live-entry:hover{background:var(--bg3)}
+.live-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+/* SCORE RING */
+.score-ring-wrap{display:flex;flex-direction:column;align-items:center;gap:6px}
+/* TIMELINE */
+.tl{display:flex;flex-direction:column}
+.tl-item{display:flex;gap:12px;padding-bottom:14px;position:relative}
+.tl-item:not(:last-child)::after{content:'';position:absolute;left:6px;top:16px;bottom:0;width:1px;background:var(--border2)}
+.tl-dot{width:13px;height:13px;border-radius:50%;flex-shrink:0;margin-top:3px;border:2px solid}
+.tl-d{font-size:10px;color:var(--text3)}
+.tl-t{font-size:13px;font-weight:500;color:var(--text)}
+.tl-s{font-size:11px;color:var(--text2);margin-top:1px}
+/* SHIELD */
+.shield-row{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:var(--r);border:0.5px solid var(--border);margin-bottom:6px;cursor:pointer;transition:all .15s}
+.shield-row:hover{background:var(--bg3)}
+.shield-row.done{background:var(--green-xl);border-color:rgba(29,158,117,.25)}
+.shield-ico{width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;font-family:var(--font-num);font-weight:500}
+/* STORE CARD */
+.store{border:0.5px solid var(--border);border-radius:var(--r2);padding:14px;margin-bottom:10px;background:var(--bg2);transition:all .2s}
+.store.best{border-color:var(--teal);box-shadow:0 0 0 3px rgba(29,158,117,.08)}
+/* URGENCY TICKER */
+.urgency{background:var(--green);border-radius:var(--r2);padding:14px 18px;color:#fff;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+.urgency-num{font-family:var(--font-num);font-size:28px;font-weight:300;color:#fff}
+.urgency-label{font-size:11px;opacity:.7;text-transform:uppercase;letter-spacing:.06em}
+/* FADE IN */
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.tp.a > *{animation:fadeUp .3s ease forwards}
+/* TABS */
+.tp{display:none}.tp.a{display:block}
+/* NOTIFICATION */
+.notif{position:fixed;top:16px;right:16px;background:var(--green);color:#fff;padding:10px 16px;border-radius:var(--r);font-size:12px;font-weight:500;z-index:999;opacity:0;transform:translateY(-8px);transition:all .3s;pointer-events:none}
+.notif.show{opacity:1;transform:translateY(0)}
+/* EMPTY STATE */
+.empty{text-align:center;padding:32px 16px;color:var(--text3);font-size:13px}
+/* API KEY INPUT */
+.api-section{background:var(--bg3);border-radius:var(--r2);padding:14px;margin-bottom:14px;border:0.5px dashed var(--border2)}
+/* RESPONSIVE */
+@media(max-width:600px){.grid4{grid-template-columns:1fr 1fr}.grid3{grid-template-columns:1fr 1fr}.urgency-num{font-size:22px}}
+</style>
+</head>
+<body>
+
+<div class="app">
+<!-- TOP BAR -->
+<div class="topbar">
+  <div class="logo">CENTRO DE COMANDO v3</div>
+  <div class="topbar-center">
+    <div id="score-display" class="score-pill" onclick="switchTab('blindagem')" style="background:var(--green-l);color:var(--green-m)">
+      <span class="pulse"></span>
+      <span>Score: <strong id="score-val">—</strong></span>
+    </div>
+    <div style="font-size:11px;color:var(--text3)" id="topbar-date"></div>
+  </div>
+  <div class="topbar-right">
+    <div style="font-size:11px;color:var(--text3)" id="dias-label"></div>
+    <button class="btn btn-sm" onclick="exportData()">Exportar</button>
+    <button class="btn btn-sm btn-primary" onclick="clearConfirm()">Reset</button>
+  </div>
+</div>
+
+<!-- NAV -->
+<nav class="nav">
+  <button class="nt a" onclick="switchTab('painel',this)">Painel</button>
+  <button class="nt" onclick="switchTab('lojas',this)">Lojas</button>
+  <button class="nt" onclick="switchTab('livelog',this)">Live Log</button>
+  <button class="nt" onclick="switchTab('financeiro',this)">Financeiro</button>
+  <button class="nt" onclick="switchTab('ia',this)">IA</button>
+  <button class="nt" onclick="switchTab('blindagem',this)">Blindagem</button>
+</nav>
+
+<!-- CONTENT -->
+<div class="content">
+
+<!-- ======= PAINEL ======= -->
+<div id="tp-painel" class="tp a">
+  <div class="urgency" id="urgency-box">
+    <div>
+      <div class="urgency-label">meta diária necessária</div>
+      <div class="urgency-num" id="meta-dia-val">R$ —</div>
+      <div style="font-size:11px;opacity:.6;margin-top:2px" id="urgency-sub">calculando…</div>
+    </div>
+    <div style="text-align:right">
+      <div class="urgency-label">receita hoje</div>
+      <div class="urgency-num" id="receita-hoje-val">R$ 0</div>
+      <div style="font-size:11px;opacity:.6;margin-top:2px" id="ritmo-label">—</div>
+    </div>
+    <div style="text-align:right">
+      <div class="urgency-label">dias restantes</div>
+      <div class="urgency-num" id="dias-num">—</div>
+      <div style="font-size:11px;opacity:.6;margin-top:2px">até 31/mar</div>
+    </div>
+  </div>
+
+  <div class="grid4" style="margin-bottom:12px">
+    <div class="met" style="--accent:var(--teal)"><div class="ml">Receita mês</div><div class="mv" id="met-mes">R$ 0</div><div class="ms" id="met-mes-pct">0% da meta</div></div>
+    <div class="met" style="--accent:var(--amber)"><div class="ml">Meta sobrevivência</div><div class="mv">R$ 8.500</div><div class="ms">mínimo mensal</div></div>
+    <div class="met" style="--accent:var(--blue)"><div class="ml">Meta segurança</div><div class="mv">R$ 49.000</div><div class="ms">todas obrigações</div></div>
+    <div class="met" style="--accent:var(--purple)"><div class="ml">Meta CAR-T</div><div class="mv">R$ 2,5M</div><div class="ms">captação paralela</div></div>
+  </div>
+
+  <div class="sec">progresso das metas</div>
+  <div class="card" id="progress-section"></div>
+
+  <div class="sec">receita real — últimos 14 dias</div>
+  <div class="card"><div class="chart-wrap" style="height:180px"><canvas id="chart-real"></canvas></div></div>
+
+  <div class="sec">linha do tempo — março</div>
+  <div class="card"><div class="tl" id="timeline"></div></div>
+</div>
+
+<!-- ======= LOJAS ======= -->
+<div id="tp-lojas" class="tp">
+  <div class="ia">
+    <div class="ia-lbl"><span class="pulse"></span>IA — ranking de performance</div>
+    <div class="ia-txt" id="ia-lojas-insight">Registre vendas no Live Log para ver análise real de cada loja.</div>
+  </div>
+  <div id="stores-render"></div>
+
+  <div class="sec">simulador de escala</div>
+  <div class="card">
+    <div style="display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;margin-bottom:8px">
+      <span style="font-size:12px;color:var(--text2);width:130px">Lojas ativas</span>
+      <input type="range" min="1" max="10" value="2" step="1" id="sl-lojas" oninput="simCalc()">
+      <span class="pill" style="background:var(--green-l);color:var(--green);min-width:24px;text-align:center" id="sl-lojas-v">2</span>
+    </div>
+    <div style="display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;margin-bottom:8px">
+      <span style="font-size:12px;color:var(--text2);width:130px">Receita/loja/dia</span>
+      <input type="range" min="100" max="10000" value="500" step="100" id="sl-rec" oninput="simCalc()">
+      <span class="pill" style="background:var(--green-l);color:var(--green);min-width:60px;text-align:center;font-family:var(--font-num)" id="sl-rec-v">R$500</span>
+    </div>
+    <div style="display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;margin-bottom:14px">
+      <span style="font-size:12px;color:var(--text2);width:130px">Criadores contratados</span>
+      <input type="range" min="0" max="10" value="0" step="1" id="sl-criadores" oninput="simCalc()">
+      <span class="pill" style="background:var(--green-l);color:var(--green);min-width:24px;text-align:center" id="sl-criadores-v">0</span>
+    </div>
+    <div style="background:var(--bg3);border-radius:var(--r);padding:14px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;text-align:center">
+      <div><div style="font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px">Por dia</div><div style="font-family:var(--font-num);font-size:22px;font-weight:500;color:var(--teal)" id="sim-dia">R$1.000</div></div>
+      <div><div style="font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px">Por mês</div><div style="font-family:var(--font-num);font-size:22px;font-weight:500;color:var(--blue)" id="sim-mes">R$30.000</div></div>
+      <div><div style="font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px">Status</div><div style="font-size:14px;font-weight:600" id="sim-status">—</div></div>
+    </div>
+    <div class="chart-wrap" style="height:160px;margin-top:12px"><canvas id="chart-escala"></canvas></div>
+  </div>
+
+  <div class="sec">melhores horários de live</div>
+  <div class="card" id="best-hours">
+    <div class="empty">Registre lives para ver os melhores horários calculados automaticamente.</div>
+  </div>
+</div>
+
+<!-- ======= LIVE LOG ======= -->
+<div id="tp-livelog" class="tp">
+  <div class="ia info">
+    <div class="ia-lbl"><span class="pulse"></span>Registrar cada live é crítico</div>
+    <div class="ia-txt">Em 7 dias de dados você sabe: qual loja converte mais, qual horário performa melhor, qual produto tem maior ticket. Esses dados viram vantagem competitiva real.</div>
+  </div>
+
+  <div class="card">
+    <div class="sec" style="margin-top:0">Nova sessão de live</div>
+    <div class="grid2" style="margin-bottom:10px">
+      <div>
+        <div style="font-size:11px;color:var(--text3);margin-bottom:4px">Conta / Loja</div>
+        <select class="inp" id="ll-conta">
+          <option>TikTok Loja 1</option>
+          <option>TikTok Loja 2</option>
+          <option>TikTok Loja 3</option>
+          <option>Outra conta</option>
+        </select>
+      </div>
+      <div>
+        <div style="font-size:11px;color:var(--text3);margin-bottom:4px">Data e horário início</div>
+        <input type="datetime-local" class="inp" id="ll-dt">
+      </div>
+    </div>
+    <div class="grid3" style="margin-bottom:10px">
+      <div>
+        <div style="font-size:11px;color:var(--text3);margin-bottom:4px">Duração (min)</div>
+        <input type="number" class="inp inp-num" id="ll-dur" placeholder="120">
+      </div>
+      <div>
+        <div style="font-size:11px;color:var(--text3);margin-bottom:4px">Pico audiência</div>
+        <input type="number" class="inp inp-num" id="ll-pico" placeholder="0">
+      </div>
+      <div>
+        <div style="font-size:11px;color:var(--text3);margin-bottom:4px">Vendas (R$)</div>
+        <input type="number" class="inp inp-num" id="ll-vendas" placeholder="0">
+      </div>
+    </div>
+    <div class="grid2" style="margin-bottom:12px">
+      <div>
+        <div style="font-size:11px;color:var(--text3);margin-bottom:4px">Produto principal</div>
+        <input type="text" class="inp" id="ll-produto" placeholder="ex: kit skincare">
+      </div>
+      <div>
+        <div style="font-size:11px;color:var(--text3);margin-bottom:4px">Qtd. pedidos</div>
+        <input type="number" class="inp inp-num" id="ll-pedidos" placeholder="0">
+      </div>
+    </div>
+    <button class="btn btn-primary" onclick="registrarLive()" style="width:100%">Registrar live</button>
+  </div>
+
+  <div class="sec">histórico de lives</div>
+  <div id="live-history"><div class="empty">Nenhuma live registrada ainda. Registre acima.</div></div>
+</div>
+
+<!-- ======= FINANCEIRO ======= -->
+<div id="tp-financeiro" class="tp">
+  <div class="grid2" style="margin-bottom:12px">
+    <div class="met" style="--accent:var(--red)">
+      <div class="ml">Total obrigações/mês</div>
+      <div class="mv" style="color:var(--red);font-family:var(--font-num)">R$ 49.900</div>
+      <div class="ms">todas as camadas</div>
+    </div>
+    <div class="met" style="--accent:var(--purple)">
+      <div class="ml">Capital único necessário</div>
+      <div class="mv" style="font-family:var(--font-num)">R$ 2,8M+</div>
+      <div class="ms">CAR-T + dívidas totais</div>
+    </div>
+  </div>
+
+  <div class="sec">obrigações mensais</div>
+  <div id="obrig-list" class="card card-sm"></div>
+
+  <div class="sec">metas de capital único</div>
+  <div id="capital-list" class="card card-sm"></div>
+
+  <div class="sec">captação CAR-T — R$ 2,5M</div>
+  <div class="card">
+    <div style="display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;margin-bottom:8px">
+      <span style="font-size:12px;color:var(--text2)">Levantado</span>
+      <input type="range" min="0" max="2500000" step="5000" value="0" id="sl-cart" oninput="cartCalc()">
+      <span style="font-family:var(--font-num);font-size:12px;font-weight:500;color:var(--purple);min-width:90px;text-align:right" id="sl-cart-v">R$ 0</span>
+    </div>
+    <div class="bar-wrap thick" style="margin-bottom:8px"><div class="bar-fill" id="cart-bar" style="background:var(--purple);width:0%"></div></div>
+    <div style="font-size:12px;color:var(--text2)" id="cart-falta">Faltam R$ 2.500.000 (0%)</div>
+  </div>
+
+  <div class="sec">fontes de captação CAR-T</div>
+  <div class="card card-sm">
+    <div class="row"><div style="flex:1"><div class="rtitle">Série documental + vaquinha</div><div class="rsub">Narrativa emocional — alto potencial viral orgânico</div></div><span class="pill" style="background:var(--coral-l);color:var(--coral)">Ativar agora</span></div>
+    <div class="row"><div style="flex:1"><div class="rtitle">Programas SUS / acesso especial Anvisa</div><div class="rsub">Petição para fornecimento público do tratamento</div></div><span class="pill" style="background:var(--blue-l);color:var(--blue)">Pesquisar</span></div>
+    <div class="row"><div style="flex:1"><div class="rtitle">Fundações oncológicas (INCA, A.C. Camargo)</div><div class="rsub">Protocolos de acesso humanitário</div></div><span class="pill" style="background:var(--teal-l);color:var(--teal)">Contatar</span></div>
+    <div class="row"><div style="flex:1"><div class="rtitle">Investidores-anjo / doadores institucionais</div><div class="rsub">Proposta formal de financiamento humanitário</div></div><span class="pill" style="background:var(--amber-l);color:var(--amber)">Explorar</span></div>
+  </div>
+</div>
+
+<!-- ======= IA ======= -->
+<div id="tp-ia" class="tp">
+  <div class="api-section">
+    <div style="font-size:12px;font-weight:500;color:var(--text);margin-bottom:6px">API Key Claude (para análise real dos seus dados)</div>
+    <div style="font-size:11px;color:var(--text3);margin-bottom:8px">Cole sua chave de API para que a IA leia seus dados reais e gere análise genuína. Fica salva localmente, nunca sai do seu browser.</div>
+    <div style="display:flex;gap:8px">
+      <input type="password" class="inp" id="api-key-input" placeholder="sk-ant-..." style="flex:1">
+      <button class="btn btn-primary" onclick="saveApiKey()">Salvar</button>
+    </div>
+    <div style="font-size:11px;color:var(--teal);margin-top:6px" id="api-status"></div>
+  </div>
+
+  <div class="ia info">
+    <div class="ia-lbl"><span class="pulse"></span>IA — prioridade por ROI calculada</div>
+    <div class="ia-txt" id="ia-roi-text">Aguardando dados de vendas para calcular ranking real de ROI por fonte…</div>
+  </div>
+
+  <div class="sec">análise em tempo real</div>
+  <div id="ia-dinamica"></div>
+
+  <div class="sec">registrar receita por fonte</div>
+  <div class="card">
+    <div id="fonte-inputs" class="grid2" style="margin-bottom:12px"></div>
+    <button class="btn btn-primary" onclick="salvarFontes()" style="width:100%">Salvar receita por fonte</button>
+  </div>
+
+  <div class="sec">consultar IA com seus dados</div>
+  <div class="card">
+    <div style="font-size:12px;color:var(--text2);margin-bottom:8px">Perguntas rápidas sobre sua performance:</div>
+    <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px">
+      <button class="btn btn-sm" onclick="perguntarIA('Analise minha performance atual e diga o que devo priorizar nas próximas 24 horas para maximizar receita')">O que priorizar agora?</button>
+      <button class="btn btn-sm" onclick="perguntarIA('Com base nos dados de lives registrados, qual horário e qual formato está convertendo melhor?')">Melhor horário de live?</button>
+      <button class="btn btn-sm" onclick="perguntarIA('Estou no ritmo certo para atingir minha meta de março? O que precisa mudar?')">Ritmo vs meta?</button>
+      <button class="btn btn-sm" onclick="perguntarIA('Quais estratégias de escala devo executar esta semana considerando minha situação atual?')">Estratégia desta semana</button>
+    </div>
+    <div style="display:flex;gap:8px;margin-bottom:10px">
+      <input type="text" class="inp" id="ia-pergunta" placeholder="Sua pergunta para a IA…">
+      <button class="btn btn-primary" onclick="perguntarIA()">Perguntar</button>
+    </div>
+    <div id="ia-resposta" style="display:none" class="ia" style="margin-top:0">
+      <div class="ia-lbl"><span class="pulse"></span>IA respondeu</div>
+      <div class="ia-txt" id="ia-resp-text"></div>
+    </div>
+  </div>
+
+  <div class="sec">projeção de receita acumulada</div>
+  <div class="card"><div class="chart-wrap" style="height:200px"><canvas id="chart-proj"></canvas></div></div>
+</div>
+
+<!-- ======= BLINDAGEM ======= -->
+<div id="tp-blindagem" class="tp">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+    <div>
+      <div style="font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--text3)">score de capacidade operacional hoje</div>
+      <div style="font-family:var(--font-num);font-size:42px;font-weight:300;color:var(--text);line-height:1;margin-top:4px" id="score-big">—</div>
+      <div style="font-size:12px;color:var(--text3);margin-top:4px" id="score-msg">Complete o check-in</div>
+    </div>
+    <div id="score-gauge" style="width:80px;height:80px"></div>
+  </div>
+
+  <div class="sec">check-in diário</div>
+  <div id="checkin-list"></div>
+  <button class="btn" style="width:100%;margin-top:4px" onclick="resetCheckin()">Resetar check-in (novo dia)</button>
+
+  <div class="sec">pilares de blindagem</div>
+  <div id="shield-list"></div>
+
+  <div class="sec">nota de proteção emocional</div>
+  <div class="card">
+    <textarea class="inp" id="nota-emocional" rows="4" placeholder="Escreva o que precisa proteger, o que está pesando, o que não pode entrar no seu campo hoje…" style="resize:vertical"></textarea>
+    <div style="display:flex;gap:8px;margin-top:8px">
+      <button class="btn btn-sm" onclick="salvarNota()">Salvar nota</button>
+      <button class="btn btn-sm" onclick="perguntarIA('Preciso de suporte emocional e estratégico para manter foco e equilíbrio durante esta crise. Me ajuda a organizar minha cabeça agora.')">Suporte IA ↗</button>
+    </div>
+  </div>
+</div>
+
+</div><!-- .content -->
+</div><!-- .app -->
+
+<div class="notif" id="notif"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+// ============================================================
+// ESTADO GLOBAL + PERSISTÊNCIA
+// ============================================================
+const STORE_KEY = 'cdc_v3';
+let S = {
+  receita_mes: 0,
+  fontes: {t1:0, t2:0, t3:0, yt:0, vq:0, outro:0},
+  lives: [],
+  checkin: {},
+  nota_emocional: '',
+  cart_levantado: 0,
+  api_key: '',
+  historico_diario: [],
+  stores: [
+    {n:'TikTok Loja 1', status:'live amanhã', meta:500, cor:'#1D9E75', ativa:true},
+    {n:'TikTok Loja 2', status:'em validação', meta:300, cor:'#378ADD', ativa:false},
+    {n:'TikTok Loja 3', status:'planejada', meta:500, cor:'#BA7517', ativa:false},
+  ],
+  last_save: null
+};
+
+function loadState() {
+  try {
+    const saved = localStorage.getItem(STORE_KEY);
+    if (saved) S = {...S, ...JSON.parse(saved)};
+  } catch(e) {}
+}
+function saveState() {
+  S.last_save = new Date().toISOString();
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(S)); } catch(e) {}
+}
+function notify(msg, type='ok') {
+  const el = document.getElementById('notif');
+  el.textContent = msg;
+  el.style.background = type === 'err' ? '#C93B3B' : '#0a2e1f';
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 2800);
+}
+function exportData() {
+  const blob = new Blob([JSON.stringify(S, null, 2)], {type:'application/json'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+  a.download = `cdc_backup_${new Date().toLocaleDateString('pt-BR').replace(/\//g,'-')}.json`;
+  a.click(); notify('Dados exportados com sucesso');
+}
+function clearConfirm() {
+  if (confirm('Resetar TODOS os dados? Esta ação não pode ser desfeita.')) {
+    localStorage.removeItem(STORE_KEY); location.reload();
+  }
+}
+
+// ============================================================
+// DATA / TEMPO
+// ============================================================
+const hoje = new Date();
+const fim = new Date('2026-03-31T23:59:59');
+const diasR = Math.max(1, Math.ceil((fim - hoje) / 86400000));
+
+function initTopbar() {
+  document.getElementById('topbar-date').textContent =
+    hoje.toLocaleDateString('pt-BR',{weekday:'short',day:'numeric',month:'short'});
+  document.getElementById('dias-label').textContent = `${diasR}d para 31/mar`;
+  document.getElementById('dias-num').textContent = diasR;
+}
+
+// ============================================================
+// TABS
+// ============================================================
+function switchTab(id, el) {
+  document.querySelectorAll('.tp').forEach(p => p.classList.remove('a'));
+  document.querySelectorAll('.nt').forEach(b => b.classList.remove('a'));
+  document.getElementById('tp-'+id).classList.add('a');
+  if (el) { el.classList.add('a'); }
+  else {
+    document.querySelectorAll('.nt').forEach(b => {
+      if (b.getAttribute('onclick') && b.getAttribute('onclick').includes("'"+id+"'")) b.classList.add('a');
+    });
+  }
+  if (id === 'ia') renderIADinamica();
+}
+
+// ============================================================
+// PAINEL
+// ============================================================
+function calcReceitaHoje() {
+  const todayStr = hoje.toDateString();
+  return S.lives.filter(l => new Date(l.dt).toDateString() === todayStr)
+    .reduce((s, l) => s + (l.vendas || 0), 0);
+}
+function calcReceitaMes() {
+  const mes = hoje.getMonth(); const ano = hoje.getFullYear();
+  return S.lives.filter(l => {
+    const d = new Date(l.dt); return d.getMonth() === mes && d.getFullYear() === ano;
+  }).reduce((s, l) => s + (l.vendas || 0), 0) + S.receita_mes;
+}
+
+function renderUrgency() {
+  const recHoje = calcReceitaHoje();
+  const recMes = calcReceitaMes();
+  const metaDia = Math.ceil(8500 / diasR);
+  document.getElementById('meta-dia-val').textContent = 'R$ ' + metaDia.toLocaleString('pt-BR');
+  document.getElementById('receita-hoje-val').textContent = 'R$ ' + recHoje.toLocaleString('pt-BR');
+  const ritmo = recHoje >= metaDia ? '✓ no ritmo' : `${Math.round((recHoje/metaDia)*100)}% da meta diária`;
+  document.getElementById('ritmo-label').textContent = ritmo;
+  document.getElementById('urgency-box').style.background =
+    recHoje >= metaDia ? '#0a2e1f' : recHoje >= metaDia*0.5 ? '#1a4433' : '#5c0f0f';
+  document.getElementById('met-mes').textContent = 'R$ ' + recMes.toLocaleString('pt-BR');
+  document.getElementById('met-mes-pct').textContent = Math.round((recMes/8500)*100) + '% da meta';
+}
+
+function renderProgressBars() {
+  const rec = calcReceitaMes();
+  const metas = [
+    {l:'Sobrevivência — R$8.500',max:8500,c:'#1D9E75'},
+    {l:'Segurança total — R$49.000',max:49000,c:'#378ADD'},
+    {l:'Dona Lenir — R$37.000',max:37000,c:'#D85A30'},
+    {l:'Bruno — R$100.000',max:100000,c:'#7F77DD'},
+  ];
+  document.getElementById('progress-section').innerHTML = metas.map(m => {
+    const pct = Math.min(100, Math.round((rec / m.max) * 100));
+    return `<div style="margin-bottom:12px">
+      <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--text2);margin-bottom:4px">
+        <span>${m.l}</span><span style="font-family:var(--font-num);font-weight:500">${pct}%</span>
+      </div>
+      <div class="bar-wrap thick"><div class="bar-fill" style="background:${m.c};width:${pct}%"></div></div>
+    </div>`;
+  }).join('');
+}
+
+function renderTimeline() {
+  const tl = [
+    {d:'Hoje',t:'1ª live TikTok Shop + roteiro pronto',c:'#1D9E75'},
+    {d:'Sem 1',t:'Loja 2 ativa + protocolo cetogênico',c:'#378ADD'},
+    {d:'Sem 2',t:'Meta R$3.000 acumulado — ajustar produto',c:'#378ADD'},
+    {d:'Sem 3',t:'Lançar série/vaquinha mamãe',c:'#D85A30'},
+    {d:'Sem 4',t:'R$8.500 — sobrevivência coberta',c:'#BA7517'},
+    {d:'31/03',t:'Revisão completa + meta abril',c:'#7F77DD'},
+  ];
+  document.getElementById('timeline').innerHTML = tl.map(t => `
+    <div class="tl-item">
+      <div class="tl-dot" style="background:${t.c};border-color:${t.c}"></div>
+      <div><div class="tl-d">${t.d}</div><div class="tl-t">${t.t}</div></div>
+    </div>`).join('');
+}
+
+// ============================================================
+// CHART RECEITA REAL
+// ============================================================
+let chartReal = null, chartEscala = null, chartProj = null;
+
+function buildChartReal() {
+  const ctx = document.getElementById('chart-real');
+  if (!ctx) return;
+  const days = [];
+  const data = [];
+  for (let i = 13; i >= 0; i--) {
+    const d = new Date(); d.setDate(d.getDate() - i);
+    const ds = d.toDateString();
+    const val = S.lives.filter(l => new Date(l.dt).toDateString() === ds)
+      .reduce((s, l) => s + (l.vendas || 0), 0);
+    days.push(d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'}));
+    data.push(val);
+  }
+  if (chartReal) chartReal.destroy();
+  chartReal = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: days,
+      datasets: [{
+        data, backgroundColor: data.map(v => v > 0 ? 'rgba(29,158,117,.75)' : 'rgba(154,152,144,.2)'),
+        borderRadius: 4, borderSkipped: false
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        y: { ticks: { callback: v => 'R$' + v.toLocaleString('pt-BR'), font: { family: 'DM Mono', size: 10 } }, grid: { color: 'rgba(0,0,0,.04)' } },
+        x: { grid: { display: false }, ticks: { font: { family: 'DM Mono', size: 9 } } }
+      }
+    }
+  });
+}
+
+// ============================================================
+// LIVE LOG
+// ============================================================
+function registrarLive() {
+  const conta = document.getElementById('ll-conta').value;
+  const dt = document.getElementById('ll-dt').value;
+  const dur = parseInt(document.getElementById('ll-dur').value) || 0;
+  const pico = parseInt(document.getElementById('ll-pico').value) || 0;
+  const vendas = parseFloat(document.getElementById('ll-vendas').value) || 0;
+  const produto = document.getElementById('ll-produto').value.trim();
+  const pedidos = parseInt(document.getElementById('ll-pedidos').value) || 0;
+  if (!dt || !vendas) { notify('Preencha data e valor de vendas', 'err'); return; }
+  S.lives.unshift({ conta, dt, dur, pico, vendas, produto, pedidos, id: Date.now() });
+  saveState();
+  renderLiveHistory();
+  buildChartReal();
+  renderUrgency();
+  renderProgressBars();
+  renderIADinamica();
+  renderStores();
+  renderBestHours();
+  document.getElementById('ll-vendas').value = '';
+  document.getElementById('ll-pedidos').value = '';
+  document.getElementById('ll-produto').value = '';
+  notify('Live registrada! Dados atualizados.');
+}
+
+function renderLiveHistory() {
+  const el = document.getElementById('live-history');
+  if (!S.lives.length) { el.innerHTML = '<div class="empty">Nenhuma live registrada ainda.</div>'; return; }
+  const corMap = {'TikTok Loja 1':'#1D9E75','TikTok Loja 2':'#378ADD','TikTok Loja 3':'#BA7517','Outra conta':'#7F77DD'};
+  el.innerHTML = S.lives.slice(0,30).map(l => {
+    const d = new Date(l.dt);
+    const cor = corMap[l.conta] || '#888';
+    const conv = l.pico > 0 ? ((l.pedidos/l.pico)*100).toFixed(1) : '—';
+    return `<div class="live-entry">
+      <div class="live-dot" style="background:${cor}"></div>
+      <div>
+        <div style="font-size:12px;font-weight:500;color:var(--text)">${l.conta}</div>
+        <div style="font-size:11px;color:var(--text3)">${d.toLocaleDateString('pt-BR')} ${d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})} · ${l.dur}min · pico ${l.pico} · ${l.produto||'—'}</div>
+      </div>
+      <div style="text-align:right">
+        <div style="font-family:var(--font-num);font-size:14px;font-weight:500;color:var(--teal)">R$ ${l.vendas.toLocaleString('pt-BR')}</div>
+        <div style="font-size:10px;color:var(--text3)">${l.pedidos} pedidos · conv ${conv}%</div>
+      </div>
+      <button class="btn btn-sm" style="color:var(--red);border-color:transparent;padding:4px 6px" onclick="deleteLive(${l.id})">✕</button>
+    </div>`;
+  }).join('');
+}
+
+function deleteLive(id) {
+  S.lives = S.lives.filter(l => l.id !== id);
+  saveState(); renderLiveHistory(); buildChartReal(); renderUrgency();
+  notify('Entrada removida');
+}
+
+// ============================================================
+// LOJAS
+// ============================================================
+function renderStores() {
+  const storeVendas = {};
+  S.stores.forEach(s => storeVendas[s.n] = 0);
+  const mesMes = hoje.getMonth(); const anoAno = hoje.getFullYear();
+  S.lives.forEach(l => {
+    const d = new Date(l.dt);
+    if (d.getMonth() === mesMes && d.getFullYear() === anoAno) {
+      if (storeVendas[l.conta] !== undefined) storeVendas[l.conta] += l.vendas;
+    }
+  });
+  const rankings = Object.entries(storeVendas).sort((a,b) => b[1]-a[1]);
+  const best = rankings[0]?.[0];
+
+  document.getElementById('stores-render').innerHTML = S.stores.map((s,i) => {
+    const v = storeVendas[s.n] || 0;
+    const pct = Math.min(100, Math.round((v / (s.meta * 30)) * 100));
+    const isBest = s.n === best && v > 0;
+    return `<div class="store${isBest?' best':''}">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+        <div style="display:flex;align-items:center;gap:8px">
+          <div style="width:10px;height:10px;border-radius:50%;background:${s.cor}"></div>
+          <span style="font-size:13px;font-weight:500">${s.n}</span>
+          ${isBest?'<span class="pill" style="background:#E1F5EE;color:#085041">Top ↑</span>':''}
+        </div>
+        <span class="pill" style="background:${s.cor}22;color:${s.cor}">${s.status}</span>
+      </div>
+      <div class="grid3" style="margin-bottom:10px">
+        <div style="text-align:center;background:var(--bg3);border-radius:8px;padding:8px">
+          <div style="font-family:var(--font-num);font-size:16px;font-weight:500;color:${s.cor}">R$ ${v.toLocaleString('pt-BR')}</div>
+          <div style="font-size:10px;color:var(--text3)">este mês</div>
+        </div>
+        <div style="text-align:center;background:var(--bg3);border-radius:8px;padding:8px">
+          <div style="font-family:var(--font-num);font-size:16px;font-weight:500">R$ ${s.meta}</div>
+          <div style="font-size:10px;color:var(--text3)">meta/dia</div>
+        </div>
+        <div style="text-align:center;background:var(--bg3);border-radius:8px;padding:8px">
+          <div style="font-family:var(--font-num);font-size:16px;font-weight:500;color:${pct>=80?'#1D9E75':pct>=40?'#BA7517':'#C93B3B'}">${pct}%</div>
+          <div style="font-size:10px;color:var(--text3)">da meta mensal</div>
+        </div>
+      </div>
+      <div class="bar-wrap"><div class="bar-fill" style="background:${s.cor};width:${pct}%"></div></div>
+    </div>`;
+  }).join('');
+
+  const insight = rankings[0]?.[1] > 0
+    ? `Loja de melhor performance: <strong>${rankings[0][0]}</strong> com R$ ${rankings[0][1].toLocaleString('pt-BR')} este mês. ${rankings[1]?.[1] > 0 ? `Loja 2: ${rankings[1][0]} com R$ ${rankings[1][1].toLocaleString('pt-BR')}.` : 'Ative mais lojas para comparar.'}`
+    : 'Registre vendas no Live Log para ver análise real de cada loja.';
+  document.getElementById('ia-lojas-insight').innerHTML = insight;
+}
+
+function renderBestHours() {
+  const el = document.getElementById('best-hours');
+  if (!S.lives.length) { el.innerHTML = '<div class="empty">Registre lives para ver os melhores horários calculados automaticamente.</div>'; return; }
+  const byHour = {};
+  S.lives.forEach(l => {
+    const h = new Date(l.dt).getHours();
+    if (!byHour[h]) byHour[h] = {total:0,count:0};
+    byHour[h].total += l.vendas; byHour[h].count++;
+  });
+  const sorted = Object.entries(byHour).map(([h,v]) => ({h:parseInt(h), avg: v.total/v.count, total: v.total, count: v.count}))
+    .sort((a,b) => b.avg - a.avg).slice(0,5);
+  el.innerHTML = sorted.map((s,i) => `
+    <div class="row">
+      <div style="font-family:var(--font-num);font-size:16px;font-weight:500;color:var(--teal);min-width:48px">${String(s.h).padStart(2,'0')}h</div>
+      <div style="flex:1">
+        <div class="rtitle">Ticket médio: R$ ${Math.round(s.avg).toLocaleString('pt-BR')}</div>
+        <div class="rsub">${s.count} live(s) · total R$ ${s.total.toLocaleString('pt-BR')}</div>
+      </div>
+      <span class="pill" style="background:var(--${i===0?'teal':'bg3'});color:var(--${i===0?'bg2':'text3'})">#${i+1}</span>
+    </div>`).join('');
+}
+
+function simCalc() {
+  const l = parseInt(document.getElementById('sl-lojas').value);
+  const r = parseInt(document.getElementById('sl-rec').value);
+  const c = parseInt(document.getElementById('sl-criadores').value);
+  document.getElementById('sl-lojas-v').textContent = l;
+  document.getElementById('sl-rec-v').textContent = 'R$' + r.toLocaleString('pt-BR');
+  document.getElementById('sl-criadores-v').textContent = c;
+  const multiplicador = 1 + (c * 0.4);
+  const dia = Math.round(l * r * multiplicador);
+  const mes = dia * 30;
+  document.getElementById('sim-dia').textContent = 'R$' + dia.toLocaleString('pt-BR');
+  document.getElementById('sim-mes').textContent = 'R$' + mes.toLocaleString('pt-BR');
+  const st = mes >= 49000 ? ['Segurança total','#1D9E75'] : mes >= 8500 ? ['Sobrevivência','#BA7517'] : mes >= 3000 ? ['Parcial','#378ADD'] : ['Abaixo','#C93B3B'];
+  document.getElementById('sim-status').textContent = st[0];
+  document.getElementById('sim-status').style.color = st[1];
+  if (chartEscala) {
+    chartEscala.data.datasets[0].data = Array.from({length:12},(_,i)=>dia*(i+1)*2.5);
+    chartEscala.update('none');
+  }
+}
+
+// ============================================================
+// FINANCEIRO
+// ============================================================
+function renderFinanceiro() {
+  const obrig = [
+    {l:'Sustento Concordia (aluguel+comida)',v:5000,c:'--blue'},
+    {l:'Imprevistos mensais',v:3000,c:'--amber'},
+    {l:'Pagamento Dona Lenir (parcelado R$37k/12)',v:3083,c:'--coral'},
+    {l:'Liberdade financeira da mãe',v:3000,c:'--teal'},
+    {l:'Terapia',v:900,c:'--purple'},
+    {l:'Academia',v:300,c:'--teal'},
+    {l:'Advogado falências + processos',v:3000,c:'--blue'},
+    {l:'Medicamentos (seus)',v:1500,c:'--red'},
+    {l:'Emergência medicamentos',v:3000,c:'--red'},
+    {l:'Amortização processos mensais',v:20000,c:'--amber'},
+    {l:'Dívidas trabalhistas (parcela)',v:2000,c:'--blue'},
+    {l:'Advogado plano de saúde',v:2000,c:'--blue'},
+    {l:'Bruno — amortização (R$100k/48)',v:2083,c:'--purple'},
+  ];
+  document.getElementById('obrig-list').innerHTML = obrig.map(o => `
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:7px 2px;border-bottom:0.5px solid var(--border)">
+      <span style="font-size:12px;color:var(--text2)">${o.l}</span>
+      <span style="font-family:var(--font-num);font-size:12px;font-weight:500;color:var(${o.c})">R$ ${o.v.toLocaleString('pt-BR')}</span>
+    </div>`).join('');
+  const caps = [
+    {l:'CAR-T — meta total',v:2500000,c:'--purple'},
+    {l:'Dona Lenir (total)',v:37000,c:'--coral'},
+    {l:'Bruno (total)',v:100000,c:'--purple'},
+    {l:'Ex-sócio',v:55000,c:'--amber'},
+    {l:'Trabalhistas (estimado)',v:100000,c:'--blue'},
+    {l:'Equipe de conteúdo (escala)',v:30000,c:'--teal'},
+  ];
+  document.getElementById('capital-list').innerHTML = caps.map(o => `
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:7px 2px;border-bottom:0.5px solid var(--border)">
+      <span style="font-size:12px;color:var(--text2)">${o.l}</span>
+      <span style="font-family:var(--font-num);font-size:13px;font-weight:500;color:var(${o.c})">R$ ${o.v.toLocaleString('pt-BR')}</span>
+    </div>`).join('');
+}
+
+function cartCalc() {
+  const v = parseInt(document.getElementById('sl-cart').value);
+  S.cart_levantado = v; saveState();
+  const pct = Math.round(v / 2500000 * 100);
+  document.getElementById('sl-cart-v').textContent = 'R$ ' + v.toLocaleString('pt-BR');
+  document.getElementById('cart-bar').style.width = pct + '%';
+  document.getElementById('cart-falta').textContent = `Faltam R$ ${(2500000-v).toLocaleString('pt-BR')} (${pct}% atingido)`;
+}
+
+// ============================================================
+// IA
+// ============================================================
+function saveApiKey() {
+  const k = document.getElementById('api-key-input').value.trim();
+  if (!k.startsWith('sk-ant-')) { notify('Chave inválida — deve começar com sk-ant-', 'err'); return; }
+  S.api_key = k; saveState();
+  document.getElementById('api-status').textContent = '✓ Chave salva localmente';
+  notify('API Key salva com segurança');
+}
+
+function buildContexto() {
+  const recMes = calcReceitaMes();
+  const recHoje = calcReceitaHoje();
+  const metaDia = Math.ceil(8500 / diasR);
+  const topLives = S.lives.slice(0,10);
+  return `CONTEXTO DO USUÁRIO — Centro de Comando v3
+Data: ${hoje.toLocaleDateString('pt-BR')} | Dias para 31/mar: ${diasR}
+Receita mês atual: R$ ${recMes.toLocaleString('pt-BR')} | Meta sobrevivência: R$ 8.500
+Receita hoje: R$ ${recHoje.toLocaleString('pt-BR')} | Meta diária: R$ ${metaDia.toLocaleString('pt-BR')}
+Lives registradas (últimas 10): ${topLives.length > 0 ? topLives.map(l=>`${l.conta} R$${l.vendas}`).join(', ') : 'nenhuma'}
+Score de saúde: ${calcScore()}/100
+Situação: gestão de crise multifatorial — saúde da mãe (CAR-T), falências, dívidas, TDAH.
+Foco principal: TikTok Shop sem aparecer, escalando para 10 lojas.`;
+}
+
+async function perguntarIA(pergunta) {
+  const q = pergunta || document.getElementById('ia-pergunta').value.trim();
+  if (!q) return;
+  if (!S.api_key) { notify('Configure a API Key na aba IA primeiro', 'err'); return; }
+  const resEl = document.getElementById('ia-resposta');
+  const txtEl = document.getElementById('ia-resp-text');
+  resEl.style.display = 'block';
+  txtEl.textContent = 'Analisando seus dados…';
+  try {
+    const resp = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-api-key': S.api_key, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        system: `Você é um consultor estratégico de alta performance integrado ao Centro de Comando pessoal do usuário. Seja direto, analítico e prático. Use dados reais fornecidos. Respostas em português, concisas mas completas. Foco em ações concretas com maior ROI imediato.\n\n${buildContexto()}`,
+        messages: [{ role: 'user', content: q }]
+      })
+    });
+    const data = await resp.json();
+    if (data.content?.[0]?.text) {
+      txtEl.textContent = data.content[0].text;
+      notify('IA respondeu com base nos seus dados reais');
+    } else {
+      txtEl.textContent = 'Erro na resposta da API: ' + JSON.stringify(data.error || data);
+    }
+  } catch(e) {
+    txtEl.textContent = 'Erro de conexão: ' + e.message;
+  }
+}
+
+function renderIADinamica() {
+  const recMes = calcReceitaMes();
+  const recHoje = calcReceitaHoje();
+  const metaDia = Math.ceil(8500 / diasR);
+  const score = calcScore();
+  const livesHoje = S.lives.filter(l => new Date(l.dt).toDateString() === hoje.toDateString()).length;
+  const insights = [];
+  if (recHoje < metaDia * 0.5) insights.push({t:'crit', l:'Receita abaixo de 50% da meta diária', x:`Você precisa de R$ ${metaDia.toLocaleString('pt-BR')}/dia. Hoje: R$ ${recHoje.toLocaleString('pt-BR')}. Abra mais uma live hoje.`});
+  else if (recHoje >= metaDia) insights.push({t:'ok', l:'No ritmo — meta diária atingida', x:`R$ ${recHoje.toLocaleString('pt-BR')} hoje — acima da meta de R$ ${metaDia.toLocaleString('pt-BR')}. Continue e tente superar amanhã.`});
+  else insights.push({t:'warn', l:'Ritmo abaixo da meta — acelerar', x:`Você está a R$ ${(metaDia-recHoje).toLocaleString('pt-BR')} da meta diária. Uma live de 1h ainda pode cobrir.`});
+  if (score < 60) insights.push({t:'warn', l:'Score de saúde baixo — risco de decisões ruins', x:`Score ${score}/100. Não é hora de tomar decisões grandes. Foque em execução mecânica: rodar a live, registrar, dormir.`});
+  if (livesHoje === 0 && new Date().getHours() > 14) insights.push({t:'crit', l:'Nenhuma live registrada hoje após as 14h', x:'O horário de maior audiência no TikTok BR é 18h–22h. Você ainda tem tempo hoje.'});
+  if (recMes > 0) {
+    const projecao = Math.round((recMes / (hoje.getDate())) * 30);
+    insights.push({t: projecao >= 8500 ? 'ok' : 'warn', l:`Projeção do mês: R$ ${projecao.toLocaleString('pt-BR')}`, x:`Baseado no ritmo atual de R$ ${Math.round(recMes/hoje.getDate()).toLocaleString('pt-BR')}/dia. ${projecao >= 49000 ? 'Excelente — caminho para segurança total.' : projecao >= 8500 ? 'Cobre sobrevivência. Acelere para segurança total.' : 'Abaixo da meta mínima — escalar urgente.'}`});
+  }
+  const typeMap = {ok:'', warn:' warn', crit:' crit', info:' info'};
+  document.getElementById('ia-dinamica').innerHTML = insights.map(i => `
+    <div class="ia${typeMap[i.t]||''}">
+      <div class="ia-lbl"><span class="pulse"></span>${i.l}</div>
+      <div class="ia-txt">${i.x}</div>
+    </div>`).join('');
+  const roiText = S.lives.length > 0
+    ? `Com base em ${S.lives.length} live(s) registradas: ticket médio R$ ${Math.round(S.lives.reduce((s,l)=>s+l.vendas,0)/S.lives.length).toLocaleString('pt-BR')}. ROI por hora: R$ ${Math.round(S.lives.reduce((s,l)=>s+(l.vendas/(l.dur/60||1)),0)/S.lives.length).toLocaleString('pt-BR')}/h. Priorize o horário e formato que já performou.`
+    : 'Registre suas primeiras lives para ver análise real de ROI por hora, por loja e por produto.';
+  document.getElementById('ia-roi-text').textContent = roiText;
+  renderChartProj();
+}
+
+function salvarFontes() {
+  const fontes = ['t1','t2','t3','yt','vq','outro'];
+  const labels = ['TikTok Loja 1','TikTok Loja 2','TikTok Loja 3','YouTube','Vaquinha','Outro'];
+  fontes.forEach((f,i) => {
+    const el = document.getElementById('fonte-'+f);
+    if (el) S.fontes[f] = parseFloat(el.value) || 0;
+  });
+  S.receita_mes = Object.values(S.fontes).reduce((a,b) => a+b, 0);
+  saveState(); renderUrgency(); renderProgressBars();
+  notify('Receita por fonte salva!');
+}
+
+// ============================================================
+// CHART PROJEÇÃO
+// ============================================================
+function renderChartProj() {
+  const ctx = document.getElementById('chart-proj');
+  if (!ctx) return;
+  if (chartProj) chartProj.destroy();
+  const recMes = calcReceitaMes();
+  const diasPassados = hoje.getDate();
+  const diario = diasPassados > 0 ? recMes / diasPassados : 0;
+  const labels = ['Hoje','Sem 1','Sem 2','Sem 3','31/mar'];
+  const proj = [recMes, recMes+diario*7, recMes+diario*14, recMes+diario*21, recMes+diario*diasR];
+  chartProj = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels,
+      datasets: [
+        { label: 'Projeção real', data: proj, borderColor: '#1D9E75', backgroundColor: 'rgba(29,158,117,.08)', fill: true, tension: .4, pointRadius: 4 },
+        { label: 'Meta sobrevivência', data: [8500,8500,8500,8500,8500], borderColor: '#E24B4A', borderDash: [4,4], pointRadius: 0, tension: 0 }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        y: { ticks: { callback: v => 'R$'+v.toLocaleString('pt-BR'), font:{family:'DM Mono',size:10} }, grid:{color:'rgba(0,0,0,.04)'} },
+        x: { grid:{display:false}, ticks:{font:{family:'DM Mono',size:10}} }
+      }
+    }
+  });
+}
+
+// ============================================================
+// BLINDAGEM + SCORE
+// ============================================================
+const checkins = [
+  {k:'remedios', l:'Tomei os remédios (Venvanse)', pts:20},
+  {k:'sono', l:'Dormi 7h+', pts:20},
+  {k:'comida', l:'Alimentação cetogênica', pts:15},
+  {k:'exercicio', l:'Exercício físico', pts:15},
+  {k:'tarefa', l:'Defini 1 tarefa principal', pts:15},
+  {k:'foco', l:'Protegi meu bloco de hiperfoco', pts:15},
+];
+const shields = [
+  {bg:'#E1F5EE',c:'#085041',ic:'Z',t:'Sono mínimo de 7h',d:'Sem sono, o hiperfoco vira sabotagem. Horário fixo mesmo em crises.'},
+  {bg:'#FAEEDA',c:'#633806',ic:'X',t:'Isolamento social intencional',d:'Estar com pessoas consome sua energia de processamento. Não é fraqueza — é gestão de recurso.'},
+  {bg:'#E6F1FB',c:'#0C447C',ic:'F',t:'Alimentação cetogênica',d:'Cetose + Venvanse = foco sustentado por horas. Evita picos e quedas de energia.'},
+  {bg:'#EEEDFE',c:'#3C3489',ic:'B',t:'Bloco de comunicação',d:'2 janelas de 20min para mensagens. Fora disso: modo avião.'},
+  {bg:'#FAECE7',c:'#712B13',ic:'T',t:'Terapia semanal obrigatória',d:'R$900/mês é o menor custo do sistema. Sem ela tudo desmorona mais rápido.'},
+  {bg:'#E1F5EE',c:'#085041',ic:'A',t:'Academia antes do hiperfoco',d:'30–45min regula dopamina e prepara o TDAH para produzir.'},
+];
+
+function calcScore() {
+  return checkins.reduce((s,c) => s + (S.checkin[c.k] ? c.pts : 0), 0);
+}
+
+function renderCheckin() {
+  document.getElementById('checkin-list').innerHTML = checkins.map(c => {
+    const done = !!S.checkin[c.k];
+    return `<div class="shield-row${done?' done':''}" onclick="toggleCheckin('${c.k}')">
+      <div style="width:20px;height:20px;border-radius:5px;border:1.5px solid ${done?'#1D9E75':'var(--border2)'};background:${done?'#1D9E75':'transparent'};display:flex;align-items:center;justify-content:center;font-size:11px;color:#fff;flex-shrink:0;transition:all .15s">${done?'✓':''}</div>
+      <div style="flex:1"><div style="font-size:13px;font-weight:500;color:var(--text);${done?'text-decoration:line-through;opacity:.5':''}">${c.l}</div></div>
+      <span class="pill" style="background:var(--green-l);color:var(--green);font-family:var(--font-num)">+${c.pts}pts</span>
+    </div>`;
+  }).join('');
+  updateScore();
+}
+
+function toggleCheckin(k) {
+  S.checkin[k] = !S.checkin[k];
+  saveState(); renderCheckin();
+}
+
+function resetCheckin() {
+  S.checkin = {}; saveState(); renderCheckin();
+  notify('Check-in resetado — bom dia!');
+}
+
+function updateScore() {
+  const s = calcScore();
+  document.getElementById('score-val').textContent = s;
+  document.getElementById('score-big').textContent = s;
+  const msg = s >= 80 ? '✓ Hiperfoco liberado — execute sem hesitar' :
+               s >= 60 ? '↗ Capacidade boa — mantenha o ritmo' :
+               s >= 40 ? '⚡ Atenção — evite decisões grandes' :
+               '⚠ Score crítico — cuide de você primeiro';
+  document.getElementById('score-msg').textContent = msg;
+  const bgColor = s >= 80 ? '#e6f4ed' : s >= 60 ? '#FAEEDA' : '#FCEBEB';
+  const txtColor = s >= 80 ? '#0a2e1f' : s >= 60 ? '#633806' : '#791F1F';
+  const scoreDisplay = document.getElementById('score-display');
+  scoreDisplay.style.background = bgColor;
+  scoreDisplay.style.color = txtColor;
+  const gauge = document.getElementById('score-gauge');
+  const pct = s / 100;
+  const angle = pct * 251; // circumference ~251
+  gauge.innerHTML = `<svg width="80" height="80" viewBox="0 0 80 80">
+    <circle cx="40" cy="40" r="32" fill="none" stroke="rgba(0,0,0,.06)" stroke-width="6"/>
+    <circle cx="40" cy="40" r="32" fill="none" stroke="${s>=80?'#1D9E75':s>=60?'#BA7517':'#C93B3B'}" stroke-width="6"
+      stroke-dasharray="${angle} 251" stroke-dashoffset="63" stroke-linecap="round" transform="rotate(-90,40,40)" style="transition:stroke-dasharray .5s"/>
+    <text x="40" y="45" text-anchor="middle" font-family="DM Mono" font-size="18" font-weight="500" fill="${s>=80?'#1D9E75':s>=60?'#BA7517':'#C93B3B'}">${s}</text>
+  </svg>`;
+}
+
+function renderShields() {
+  document.getElementById('shield-list').innerHTML = shields.map(s => `
+    <div class="shield-item" style="display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:var(--r);border:0.5px solid var(--border);margin-bottom:6px">
+      <div class="shield-ico" style="background:${s.bg};color:${s.c}">${s.ic}</div>
+      <div><div style="font-size:13px;font-weight:500;color:var(--text)">${s.t}</div><div style="font-size:11px;color:var(--text2);margin-top:2px">${s.d}</div></div>
+    </div>`).join('');
+}
+
+function salvarNota() {
+  S.nota_emocional = document.getElementById('nota-emocional').value;
+  saveState(); notify('Nota salva');
+}
+
+// ============================================================
+// FONTE INPUTS (IA TAB)
+// ============================================================
+function renderFonteInputs() {
+  const fontes = [{k:'t1',l:'TikTok Loja 1'},{k:'t2',l:'TikTok Loja 2'},{k:'t3',l:'TikTok Loja 3'},{k:'yt',l:'YouTube'},{k:'vq',l:'Vaquinha'},{k:'outro',l:'Outro'}];
+  document.getElementById('fonte-inputs').innerHTML = fontes.map(f => `
+    <div>
+      <div style="font-size:11px;color:var(--text3);margin-bottom:3px">${f.l}</div>
+      <div style="display:flex;align-items:center;gap:4px">
+        <span style="font-size:12px;color:var(--text3)">R$</span>
+        <input type="number" class="inp inp-num" id="fonte-${f.k}" value="${S.fontes[f.k]||0}" placeholder="0">
+      </div>
+    </div>`).join('');
+}
+
+// ============================================================
+// CHARTS ESCALA
+// ============================================================
+function buildChartEscala() {
+  const ctx = document.getElementById('chart-escala');
+  if (!ctx) return;
+  chartEscala = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: ['Dia 1','','Dia 5','','Dia 10','','Dia 15','','Dia 20','','Dia 25','Dia 30'],
+      datasets: [{
+        data: Array.from({length:12},(_,i)=>1000*(i+1)*2.5),
+        borderColor:'#1D9E75', backgroundColor:'rgba(29,158,117,.06)', fill:true, tension:.4, pointRadius:2
+      }]
+    },
+    options: {
+      responsive:true, maintainAspectRatio:false,
+      plugins:{legend:{display:false}},
+      scales:{y:{ticks:{callback:v=>'R$'+v.toLocaleString('pt-BR'),font:{family:'DM Mono',size:9}},grid:{color:'rgba(0,0,0,.04)'}},x:{grid:{display:false},ticks:{font:{family:'DM Mono',size:9}}}}
+    }
+  });
+}
+
+// ============================================================
+// INIT
+// ============================================================
+function init() {
+  loadState();
+  initTopbar();
+  renderUrgency();
+  renderProgressBars();
+  renderTimeline();
+  renderFinanceiro();
+  renderStores();
+  renderLiveHistory();
+  renderBestHours();
+  renderCheckin();
+  renderShields();
+  renderFonteInputs();
+  renderIADinamica();
+  if (S.cart_levantado) {
+    document.getElementById('sl-cart').value = S.cart_levantado;
+    cartCalc();
+  }
+  if (S.nota_emocional) document.getElementById('nota-emocional').value = S.nota_emocional;
+  if (S.api_key) document.getElementById('api-status').textContent = '✓ Chave configurada';
+  document.getElementById('ll-dt').value = new Date().toISOString().slice(0,16);
+  setTimeout(() => {
+    buildChartReal();
+    buildChartEscala();
+    renderChartProj();
+  }, 200);
+  setInterval(() => { renderUrgency(); }, 60000);
+}
+
+document.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
